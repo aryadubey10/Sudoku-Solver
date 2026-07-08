@@ -1,2 +1,139 @@
-# Sudoku-Solver
-Self-Project: Backtracking-Based Sudoku Solver
+# Sudoku Master — C++ Backtracking Solver, Benchmarker & React Visualizer
+
+A full-stack Sudoku solver project built in three integrated layers:
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Core Engine** | C++ 17 | Recursive backtracking solver with constraint enforcement |
+| **Backtester** | C++ 17 | CLI benchmarker over 400 real-world puzzles by difficulty |
+| **Frontend** | React + Vanilla CSS + WebAssembly | Interactive board, backtracking visualizer, benchmark charts |
+
+---
+
+## Resume Statement
+
+> Engineered a C++ Sudoku solver using backtracking with row, column, and 3×3 subgrid constraint enforcement, optimized via early pruning and integrated validation for efficient recursive solving.
+
+**Elaborated bullet points:**
+- Implemented a Sudoku solver in C++ using the Backtracking algorithm to recursively fill empty cells while enforcing standard Sudoku constraints across rows, columns, and 3×3 subgrids.
+- Designed a 9×9 grid input system with built-in validation logic to ensure the initial Sudoku puzzle is solvable and conforms to all rule constraints before initiating the solving algorithm.
+- Optimized solution steps through early backtracking and integrated constraint checks, displaying the fully solved Sudoku board in a neatly formatted console output for clear visualization.
+- Compiled the C++ solver engine to WebAssembly using Emscripten and integrated it into a React frontend for in-browser interactive solving and real-time backtracking animation.
+
+---
+
+## Project Structure
+
+```
+project/
+├── src/
+│   └── core/
+│       ├── solver.hpp          ← SudokuSolver class declaration
+│       ├── solver.cpp          ← Constraint checks, recursive backtracking, callbacks
+│       ├── backtester.cpp      ← CLI benchmarker: reads puzzles, measures time/backtracks
+│       └── wasm_bindings.cpp   ← Emscripten C bindings exposed to JavaScript
+├── data/
+│   ├── sudoku-bank/            ← Full puzzle bank (grantm/sudoku-exchange-puzzle-bank)
+│   └── benchmarks/
+│       ├── easy.txt            ← 100 easy puzzles
+│       ├── medium.txt          ← 100 medium puzzles
+│       ├── hard.txt            ← 100 hard puzzles
+│       ├── diabolical.txt      ← 100 diabolical puzzles
+│       └── benchmark_results.json ← Solver benchmark output (auto-generated)
+├── emsdk/                      ← Emscripten SDK (v6.0.2)
+├── frontend/
+│   ├── public/
+│   │   └── wasm/
+│   │       ├── sudoku_solver.js        ← Wasm module (C++ compiled via emcc)
+│   │       └── benchmark_results.json ← Benchmark data served to React
+│   └── src/
+│       ├── App.jsx             ← Main React app (3 tabs: Solve / Visualize / Benchmark)
+│       ├── sudokuHelper.js     ← Wasm loader + utility functions
+│       ├── index.css           ← Full design system (dark theme, animations)
+│       └── main.jsx            ← React root entry point
+├── backtester                  ← Compiled C++ backtester binary
+└── README.md                   ← This file
+```
+
+---
+
+## How to Run
+
+### 1. Run the C++ Backtester
+
+Compiles the solver and benchmarks 400 puzzles across 4 difficulty levels:
+
+```bash
+g++ -O3 -std=c++17 src/core/solver.cpp src/core/backtester.cpp -o backtester
+./backtester
+```
+
+Output is displayed in the terminal and saved to `data/benchmarks/benchmark_results.json`.
+
+### 2. Recompile C++ → WebAssembly (optional — already compiled)
+
+```bash
+source emsdk/emsdk_env.sh
+
+emcc -O3 -std=c++17 src/core/solver.cpp src/core/wasm_bindings.cpp \
+  -o frontend/public/wasm/sudoku_solver.js \
+  -s EXPORTED_FUNCTIONS='["_solve_sudoku_wasm","_solve_sudoku_with_callback_wasm","_validate_sudoku_wasm","_malloc","_free"]' \
+  -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","addFunction","removeFunction"]' \
+  -s ALLOW_TABLE_GROWTH=1 \
+  -s MODULARIZE=1 \
+  -s EXPORT_NAME='createSudokuSolverModule' \
+  -s SINGLE_FILE=1
+```
+
+### 3. Start the React Frontend
+
+```bash
+cd frontend
+npm install    # first time only
+npm run dev
+```
+
+Open **http://localhost:5173** in your browser.
+
+---
+
+## Feature Overview
+
+### Tab 1 — Solve Board
+- Interactive 9×9 board with click-to-select + keyboard number entry
+- Conflict detection in real-time (red highlight on duplicate rows/cols/boxes)
+- **Solve Instantly** button calls C++ Wasm solver synchronously — result appears in milliseconds
+- 5 preset puzzles from easy to "AI Escargot" (world's hardest)
+- Reset to original clues or clear board entirely
+
+### Tab 2 — Backtracking Visualizer
+- Animates every recursive placement (🟢 green) and backtrack (🔴 red)
+- Adjustable playback speed slider (2ms to 400ms per step)
+- Play / Pause / Resume / Stop controls
+- Live counters: recursive placements attempted vs. backtracking prunes
+- Progress bar showing how far through the recursion tree the solver is
+
+### Tab 3 — C++ Benchmarks
+- Loads `benchmark_results.json` generated by the C++ backtester
+- Summary cards per difficulty: average solve time (μs) + avg. backtracks
+- Two custom SVG bar charts: Avg. Solve Time and Mean Backtrack Count
+- Full data table: min / max / mean / median time and backtrack metrics
+
+---
+
+## Benchmark Results (100 puzzles × 4 difficulties)
+
+| Difficulty | Avg. Solve Time | Median | Avg. Backtracks | Success Rate |
+|---|---|---|---|---|
+| Easy | 3,311 μs | 341 μs | 21,724 | 100% |
+| Medium | 3,306 μs | 841 μs | 17,437 | 100% |
+| Hard | 2,498 μs | 901 μs | 16,030 | 100% |
+| Diabolical | 5,718 μs | 1,145 μs | 43,898 | 100% |
+
+Measured with `std::chrono::high_resolution_clock` on macOS (Apple Silicon), compiled with `-O3`.
+
+---
+
+## Dataset Credit
+
+Puzzles sourced from **[grantm/sudoku-exchange-puzzle-bank](https://github.com/grantm/sudoku-exchange-puzzle-bank)** — public domain, graded by Sukaku Explainer difficulty rating.

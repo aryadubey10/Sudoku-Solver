@@ -1,0 +1,70 @@
+{
+  "easy": {
+    "total": 100,
+    "solved": 100,
+    "success_rate": 100.0,
+    "time_us": {
+      "min": 18.0,
+      "max": 105656.5,
+      "mean": 3310.9,
+      "median": 340.6
+    },
+    "backtracks": {
+      "min": 11,
+      "max": 707361,
+      "mean": 21724.1,
+      "median": 1642
+    }
+  },
+  "medium": {
+    "total": 100,
+    "solved": 100,
+    "success_rate": 100.0,
+    "time_us": {
+      "min": 26.1,
+      "max": 64372.7,
+      "mean": 3305.6,
+      "median": 840.8
+    },
+    "backtracks": {
+      "min": 33,
+      "max": 337999,
+      "mean": 17436.8,
+      "median": 3979
+    }
+  },
+  "hard": {
+    "total": 100,
+    "solved": 100,
+    "success_rate": 100.0,
+    "time_us": {
+      "min": 86.5,
+      "max": 51325.4,
+      "mean": 2498.0,
+      "median": 900.9
+    },
+    "backtracks": {
+      "min": 269,
+      "max": 354680,
+      "mean": 16029.8,
+      "median": 5844
+    }
+  },
+  "diabolical": {
+    "total": 100,
+    "solved": 100,
+    "success_rate": 100.0,
+    "time_us": {
+      "min": 72.0,
+      "max": 193235.2,
+      "mean": 5717.9,
+      "median": 1144.5
+    },
+    "backtracks": {
+      "min": 247,
+      "max": 1632266,
+      "mean": 43898.2,
+      "median": 7642
+    }
+  }
+}
